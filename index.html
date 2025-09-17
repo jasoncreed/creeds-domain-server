@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creed's Domain</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a2e 100%);
+            color: #00ff41;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Hacker Digital Clock */
+        .hacker-clock {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff41;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #00ff41;
+            text-shadow: 0 0 10px #00ff41;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .clock-date {
+            font-size: 0.8em;
+            color: #00ccff;
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 20px;
+            padding-top: 80px; /* Space for clock */
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .domain-title {
+            font-size: 2.5em;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #00ff41;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41; }
+            to { text-shadow: 0 0 20px #00ff41, 0 0 30px #00ff41; }
+        }
+
+        .status-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 20px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+            color: #888;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00ff41;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .system-info {
+            text-align: right;
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .shortcuts-section {
+            margin: 20px 0;
+            border: 1px solid #333;
+            border-radius: 8px;
+            background: rgba(0, 255, 65, 0.05);
+        }
+
+        .shortcuts-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #333;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .shortcuts-header:hover {
+            background: rgba(0, 255, 65, 0.1);
+        }
+
+        .arrow {
+            transition: transform 0.3s ease;
+            font-size: 1.2em;
+        }
+
+        .arrow.collapsed {
+            transform: rotate(-90deg);
+        }
+
+        .shortcuts-content {
+            padding: 20px;
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .shortcuts-content.expanded {
+            display: grid;
+        }
+
+        .shortcut-item {
+            padding: 10px 15px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .shortcut-item:hover {
+            border-color: #00ff41;
+            background: rgba(0, 255, 65, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Enhanced Terminal */
+        .terminal {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.9);
+            border: 3px solid #00ff41;
+            border-radius: 8px;
+            margin-top: 20px;
+            overflow: hidden;
+            box-shadow: 
+                0 0 20px rgba(0, 255, 65, 0.3),
+                inset 0 0 20px rgba(0, 255, 65, 0.1);
+            min-height: 400px;
+        }
+
+        .terminal-header {
+            background: linear-gradient(90deg, #001122, #003344);
+            padding: 10px 20px;
+            border-bottom: 2px solid #00ff41;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .terminal-title {
+            color: #00ff41;
+            font-weight: bold;
+            text-shadow: 0 0 10px #00ff41;
+        }
+
+        .terminal-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .control-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 1px solid #555;
+        }
+
+        .close { background: #ff5f56; }
+        .minimize { background: #ffbd2e; }
+        .maximize { background: #27ca3f; }
+
+        .terminal-body {
+            padding: 20px;
+            height: 400px;
+            overflow-y: auto;
+            background: 
+                radial-gradient(circle at 25% 25%, rgba(0, 255, 65, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(0, 255, 65, 0.03) 0%, transparent 50%);
+        }
+
+        .boot-sequence {
+            margin-bottom: 20px;
+        }
+
+        .boot-line {
+            opacity: 0;
+            animation: fadeIn 0.5s forwards;
+            margin-bottom: 2px;
+        }
+
+        .boot-line:nth-child(1) { animation-delay: 0.1s; }
+        .boot-line:nth-child(2) { animation-delay: 0.3s; }
+        .boot-line:nth-child(3) { animation-delay: 0.5s; }
+        .boot-line:nth-child(4) { animation-delay: 0.7s; }
+        .boot-line:nth-child(5) { animation-delay: 0.9s; }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .command-history {
+            margin-bottom: 10px;
+        }
+
+        .command-line {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .prompt {
+            color: #00ff41;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        .user { color: #00ccff; }
+        .domain { color: #ffaa00; }
+
+        .input-line {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        #command-input {
+            background: transparent;
+            border: none;
+            color: #00ff41;
+            font-family: inherit;
+            font-size: inherit;
+            outline: none;
+            flex: 1;
+            caret-color: #00ff41;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            background: #00ff41;
+            animation: blink 1s infinite;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .output {
+            color: #00ff41;
+            margin: 5px 0;
+            white-space: pre-wrap;
+        }
+
+        .error {
+            color: #ff6b6b;
+        }
+
+        .success {
+            color: #51cf66;
+        }
+
+        .info {
+            color: #74c0fc;
+        }
+
+        .warning {
+            color: #ffd43b;
+        }
+
+        .help-section {
+            margin: 10px 0;
+            padding: 10px;
+            border-left: 3px solid #00ff41;
+            background: rgba(0, 255, 65, 0.05);
+        }
+
+        .help-command {
+            color: #00ccff;
+            font-weight: bold;
+        }
+
+        .help-description {
+            color: #aaa;
+            margin-left: 20px;
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            .hacker-clock {
+                font-size: 1em;
+                padding: 8px 12px;
+            }
+            
+            .container {
+                padding-top: 70px;
+            }
+
+            .status-info {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .domain-title {
+                font-size: 2em;
+            }
+
+            .shortcuts-content {
+                grid-template-columns: 1fr;
+            }
+
+            .terminal-body {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hacker Digital Clock -->
+    <div class="hacker-clock">
+        <div id="hacker-time">00:00:00</div>
+        <div class="clock-date" id="hacker-date">LOADING...</div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="domain-title">CREED'S<br>DOMAIN</div>
+        </div>
+
+        <div class="status-info">
+            <div class="status">
+                <span>STATUS: ONLINE</span>
+                <div class="status-dot"></div>
+            </div>
+            <div class="system-info">
+                <div>UPTIME: <span id="uptime">00:06:53</span></div>
+                <div>SECURITY: MAXIMUM</div>
+            </div>
+        </div>
+
+        <div class="shortcuts-section">
+            <div class="shortcuts-header" onclick="toggleShortcuts()">
+                <span class="arrow" id="arrow">▼</span>
+                <span>ACCESS SHORTCUTS</span>
+            </div>
+            <div class="shortcuts-content expanded" id="shortcuts">
+                <div class="shortcut-item" onclick="runTerminalCommand('status')">System Monitor</div>
+                <div class="shortcut-item" onclick="runTerminalCommand('ls')">File Explorer</div>
+                <div class="shortcut-item" onclick="runTerminalCommand('hack')">Network Tools</div>
+                <div class="shortcut-item" onclick="runTerminalCommand('matrix')">Security Panel</div>
+                <div class="shortcut-item" onclick="runTerminalCommand('about')">Database Access</div>
+                <div class="shortcut-item" onclick="runTerminalCommand('help')">Log Viewer</div>
+            </div>
+        </div>
+
+        <div class="terminal">
+            <div class="terminal-header">
+                <div class="terminal-title">Creed's Domain Terminal v2.0.1</div>
+                <div class="terminal-controls">
+                    <div class="control-btn close"></div>
+                    <div class="control-btn minimize"></div>
+                    <div class="control-btn maximize"></div>
+                </div>
+            </div>
+            
+            <div class="terminal-body">
+                <div class="boot-sequence">
+                    <div class="boot-line">[SYSTEM] Initializing Creed's Domain...</div>
+                    <div class="boot-line">[KERNEL] Loading security protocols... OK</div>
+                    <div class="boot-line">[NETWORK] Establishing secure connection... OK</div>
+                    <div class="boot-line">[AUTH] Authentication systems online... OK</div>
+                    <div class="boot-line">[READY] All systems operational - Type 'help' for commands</div>
+                </div>
+                
+                <div id="command-history" class="command-history"></div>
+                
+                <div class="input-line">
+                    <span class="prompt"><span class="user">creed</span>@<span class="domain">domain</span>:~$</span>
+                    <input type="text" id="command-input" autocomplete="off" spellcheck="false">
+                    <span class="cursor"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Hacker Digital Clock
+        function updateHackerClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            const dateString = now.toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: '2-digit',
+                year: 'numeric'
+            }).toUpperCase();
+            
+            document.getElementById('hacker-time').textContent = timeString;
+            document.getElementById('hacker-date').textContent = dateString;
+        }
+
+        // Update hacker clock every second
+        setInterval(updateHackerClock, 1000);
+        updateHackerClock(); // Initial call
+
+        // Uptime counter
+        let seconds = 413; // Starting at 00:06:53
+        
+        function updateUptime() {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            
+            const timeString = 
+                String(hours).padStart(2, '0') + ':' +
+                String(minutes).padStart(2, '0') + ':' +
+                String(secs).padStart(2, '0');
+            
+            document.getElementById('uptime').textContent = timeString;
+            seconds++;
+        }
+
+        setInterval(updateUptime, 1000);
+
+        // Shortcuts toggle functionality
+        function toggleShortcuts() {
+            const shortcuts = document.getElementById('shortcuts');
+            const arrow = document.getElementById('arrow');
+            
+            shortcuts.classList.toggle('expanded');
+            arrow.classList.toggle('collapsed');
+        }
+
+        // Terminal functionality
+        const commandInput = document.getElementById('command-input');
+        const commandHistory = document.getElementById('command-history');
+        let historyIndex = -1;
+        let commandLog = [];
+
+        const commands = {
+            help: () => `
+<div class="help-section">
+<div class="help-command">Available Commands:</div>
+<div class="help-description">help - Show this help message</div>
+<div class="help-description">about - Information about Creed's Domain</div>
+<div class="help-description">whoami - Display current user information</div>
+<div class="help-description">ls - List directory contents</div>
+<div class="help-description">pwd - Print working directory</div>
+<div class="help-description">date - Display current date and time</div>
+<div class="help-description">clear - Clear the terminal screen</div>
+<div class="help-description">matrix - Enter the matrix...</div>
+<div class="help-description">hack - Initiate hacking sequence</div>
+<div class="help-description">status - System status report</div>
+<div class="help-description">contact - How to reach Creed</div>
+<div class="help-description">shortcuts - Toggle access shortcuts panel</div>
+</div>`,
+            
+            about: () => `
+<div class="info">╔══════════════════════════════════════╗
+║            CREED'S DOMAIN            ║
+║        Personal Command Center       ║
+╚══════════════════════════════════════╝
+
+Welcome to my digital domain. This is where I experiment,
+create, and manage my digital presence. Feel free to 
+explore the available commands and see what this system
+can do.
+
+Version: 2.0.1
+Status: ONLINE
+Security: MAXIMUM</div>`,
+            
+            whoami: () => `<div class="success">creed
+Domain Administrator
+Access Level: ROOT
+Location: The Digital Realm
+Clearance: MAXIMUM</div>`,
+            
+            ls: () => `<div class="output">total 8
+drwxr-xr-x  2 creed creed 4096 ${new Date().toLocaleDateString()} projects/
+drwxr-xr-x  2 creed creed 4096 ${new Date().toLocaleDateString()} documents/
+drwxr-xr-x  2 creed creed 4096 ${new Date().toLocaleDateString()} shortcuts/
+-rw-r--r--  1 creed creed 2048 ${new Date().toLocaleDateString()} README.txt
+-rw-r--r--  1 creed creed 1024 ${new Date().toLocaleDateString()} secrets.encrypted</div>`,
+            
+            pwd: () => '<div class="output">/home/creed/domain</div>',
+            
+            date: () => `<div class="output">${new Date().toString()}</div>`,
+            
+            clear: () => {
+                commandHistory.innerHTML = '';
+                return '';
+            },
+            
+            shortcuts: () => {
+                toggleShortcuts();
+                return '<div class="success">Access shortcuts panel toggled.</div>';
+            },
+            
+            matrix: () => {
+                let output = '<div class="success">Entering the Matrix...</div>';
+                let chars = '01';
+                for(let i = 0; i < 8; i++) {
+                    let line = '';
+                    for(let j = 0; j < 50; j++) {
+                        line += chars[Math.floor(Math.random() * chars.length)];
+                    }
+                    output += `<div style="color: #00ff41; animation: fadeIn 0.1s forwards; animation-delay: ${i * 0.1}s; opacity: 0;">${line}</div>`;
+                }
+                output += '<div class="success" style="animation: fadeIn 0.5s forwards; animation-delay: 1s; opacity: 0;">Welcome to the Matrix, Neo.</div>';
+                return output;
+            },
+            
+            hack: () => `<div class="warning">Initiating hack sequence...
+<span style="color: #00ff41;">[██████████] 100%</span>
+
+Network Tools Activated:
+- Port Scanner ✓
+- Vulnerability Assessment ✓  
+- Network Mapper ✓
+- Security Audit ✓
+
+<span style="color: #51cf66;">All network tools are now available.</span></div>`,
+            
+            status: () => `<div class="info">╔═══════════ SYSTEM STATUS ═══════════╗
+║ CPU Usage:      █████░░░░░  45%      ║
+║ Memory:         ███░░░░░░░  30%      ║
+║ Network:        ██████████ 100%     ║
+║ Security:       ██████████ MAX      ║
+║ Uptime:         ${document.getElementById('uptime').textContent}       ║
+║ Threats:        None Detected       ║
+║ Services:       All Online          ║
+╚════════════════════════════════════╝</div>`,
+            
+            contact: () => `<div class="success">╔══════════ CONTACT INFO ══════════╗
+║ Domain:    creedsdomain.com       ║
+║ Status:    Available for Projects║
+║ Response:  Usually Quick          ║
+║ Security:  Encrypted Channels     ║
+╚═══════════════════════════════════╝
+
+Feel free to reach out for collaborations,
+questions, or just to say hello!</div>`
+        };
+
+        function executeCommand(cmd) {
+            const trimmedCmd = cmd.trim().toLowerCase();
+            
+            if (commands[trimmedCmd]) {
+                return commands[trimmedCmd]();
+            } else if (trimmedCmd === '') {
+                return '';
+            } else {
+                return `<div class="error">Command not found: ${cmd}
+Type 'help' to see available commands.</div>`;
+            }
+        }
+
+        function addToHistory(command, output) {
+            const historyItem = document.createElement('div');
+            historyItem.innerHTML = `
+                <div class="command-line">
+                    <span class="prompt"><span class="user">creed</span>@<span class="domain">domain</span>:~$</span>
+                    <span>${command}</span>
+                </div>
+                ${output}
+            `;
+            commandHistory.appendChild(historyItem);
+            commandHistory.scrollTop = commandHistory.scrollHeight;
+        }
+
+        function runTerminalCommand(cmd) {
+            const output = executeCommand(cmd);
+            addToHistory(cmd, output);
+            commandInput.focus();
+        }
+
+        commandInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const command = commandInput.value;
+                const output = executeCommand(command);
+                
+                addToHistory(command, output);
+                commandLog.push(command);
+                historyIndex = commandLog.length;
+                commandInput.value = '';
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    commandInput.value = commandLog[historyIndex];
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (historyIndex < commandLog.length - 1) {
+                    historyIndex++;
+                    commandInput.value = commandLog[historyIndex];
+                } else {
+                    historyIndex = commandLog.length;
+                    commandInput.value = '';
+                }
+            }
+        });
+
+        // Focus input on page load and keep it focused
+        commandInput.focus();
+        document.addEventListener('click', () => commandInput.focus());
+    </script>
+</body>
+</html>
